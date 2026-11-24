@@ -12,7 +12,7 @@
 
 ## 真实运行
 
-在仓库根运行，路径按实际位置替换：
+在仓库根运行，路径按实际位置替换。评测脚本在模块顶层导入 `tomllib`，需要 Python 3.11 以上；版本更低时，评测相关的三组单元测试会以 `No module named 'tomllib'` 报 error，不能当作回归通过，换用 3.11 以上的解释器重跑：
 
 ```sh
 python3 -B delivery/delivery-orchestrate/scripts/evaluate_suite.py prepare \
