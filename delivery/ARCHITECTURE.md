@@ -42,7 +42,7 @@ delivery/
 | scripts/ | 可执行检查器或编排引擎；没有脚本的包不强行添加 |
 | tests/ | 确定性测试或行为案例；存在不等于已实际运行 |
 
-delivery 的七个包不要求同时安装，也不要求目标项目有 Git 或编排器。专业包可以独立使用；只有需要持续状态、门禁、依赖和恢复时才进入 orchestrate。
+delivery 的七个包不要求同时安装，也不要求目标项目有 Git 或编排器。专业包可以独立使用；编排器由用户点名进入，模型判断需要时先停下确认，档位见 §4.1。
 
 ### 2.2 .delivery/ 是任务工作区
 
@@ -69,11 +69,11 @@ delivery 的七个包不要求同时安装，也不要求目标项目有 Git 或
 │   ├── lock                  写锁
 │   ├── rejected.jsonl        被拒绝的写操作
 │   └── journal.schema1.bak   schema 1 回滚备份
-├── status.md                 由 journal 生成的派生视图
+├── status.md                 由 journal 生成的派生视图；没有引擎时手写一页
 └── closeout.md               收尾报告
 ~~~
 
-不是每个任务都需要全部文件。小型专业任务可以只有设计/计划/实施报告；完整编排才需要 admission、runtime、status 和 closeout。
+不是每个任务都需要全部文件。小型专业任务可以只有设计/计划/实施报告；完整编排才需要 admission、runtime 和 closeout，中档另有一页手写的 status.md。
 
 ## 3. 权威顺序
 
@@ -103,9 +103,9 @@ delivery 的七个包不要求同时安装，也不要求目标项目有 Git 或
 
 任务按规模与风险分小、中、大三档，判定顺序与各档内容以 [README §1](README.md#1-什么时候用什么) 为准：
 
-- 小档（可逆、单一改动点）：只用 implement，一段短记录；
-- 中档（可逆、多任务关联，或命中机制风险）：短设计、实施、一次独立实现审查、一次独立验收，一页手写状态，不建账本；
-- 大档（命中硬特征，或有依赖且需要跨会话续接）：进入 orchestrate；
+- 小档（可逆，承载产品行为的文件不超过 2 个且只有一个交付边界）：只用 implement，一段短记录；
+- 中档（可逆、多任务关联，或命中机制风险）：短设计（命中机制风险时加一轮独立设计审阅）、实施、一次独立实现审查、一次独立验收，目标目录 `status.md` 记一页手写状态，不建账本；
+- 大档（命中硬特征）：进入 orchestrate。可逆的多任务工作按规模落在中档；单个会话装不下或需要跨会话续接时，模型先停下建议进入编排，由用户决定，点名进入后按大档执行；
 - 根因不明或反复失败的复杂故障：用 fix，可只诊断或授权修复；
 - 只问答、讨论、学习或明确限定单项结果：不启动任何流程。
 
@@ -293,7 +293,8 @@ status.md：
 - 包含 lifecycle、config、gates、tasks、reviews、verification、unassessed、unknown runs、resources 等；
 - 每个任务同时显示 implementation_status 与 acceptance_status；implementation passed 不等于 acceptance passed；
 - 人工补充区不参与门禁；
-- 可能过期，journal 才是真源。
+- 可能过期，journal 才是真源；
+- 中档没有引擎，这一页手写：已实现、已审查、已验收三态，遗留，待你事项，以及 [README §1](README.md#1-什么时候用什么) 的四项固定记录；它同样不是门禁。
 
 index.md：
 
@@ -453,7 +454,7 @@ validate_suite 只证明包结构和确定性回归，不证明真实模型行�
 
 - design 冻结后才送 plan/mapping/change gate；
 - 高风险跨边界改动必须有真实入口可执行合同包；合同产物缺失/不可执行才阻断，红测预期失败不阻断；合同测试作者不能是实现者；
-- 中档与大档功能任务的 acceptance 必须有独立 verifier；小档以实施者自检作为完成依据，状态不写已验收；未声明 acceptance 的机械/文档维护才可自检；
+- 进入编排的目标，功能任务的 acceptance 必须有独立 verifier；未声明 acceptance 的机械/文档维护才可自检。档位只对整个目标判定，目标内不按单个任务的大小放宽；
 - final whole review 在独立验收之后执行，读取完整交付和验收证据；final 审查者排除实现者、历史批次审查者和 verifier；
 - unknown 未获有限交付授权时阻塞 close，但不阻塞 final；
 - 大型 Git 多任务建议显式设置 review_protocol=2；引擎不隐式默认；

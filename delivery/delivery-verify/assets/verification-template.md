@@ -39,7 +39,7 @@
 
 前置未满足或无法确认时，结果只能取「未验证」并注明前置状态，不得取「符合」（见验证记录规范 §4）。
 
-功能任务的 verifier 必须独立于 implementer；未声明 acceptance 的机械/文档维护可自检。unknown 未获有限交付授权时阻塞 close，但不阻塞 final。
+功能任务的 verifier 必须独立于 implementer；未声明 acceptance 的机械/文档维护可自检。档位只对整个目标判定，不按单个任务的大小放宽。unknown 未获有限交付授权时阻塞 close，但不阻塞 final。
 
 复用证据说明为什么仍有效；接受缺陷不修改为符合。
 
