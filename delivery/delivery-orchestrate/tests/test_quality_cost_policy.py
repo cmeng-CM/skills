@@ -79,30 +79,37 @@ class QualityCostPolicyTests(unittest.TestCase):
         self.assertIn("UNAVAILABLE.md", metrics)
         self.assertIn("输入生产", metrics)
 
-    def runtime_docs(self):
+    def wording_scope(self):
+        """运行时文档与七包的行为案例：模型会读到的、也可能让旧口径回流的地方。"""
         paths = [ROOT / "README.md", ROOT / "ARCHITECTURE.md"]
         for pattern in ("*/SKILL.md", "*/references/*.md", "*/assets/*.md"):
             paths.extend(sorted(ROOT.glob(pattern)))
-        # 七个包的入口必须都在清单里，避免目录调整后检索悄悄落空、测试空转通过。
+        # 七个包的入口与案例必须都在清单里，避免目录调整后检索悄悄落空、测试空转通过。
         for name in ("design", "plan", "implement", "review", "verify", "fix", "orchestrate"):
             self.assertIn(ROOT / f"delivery-{name}" / "SKILL.md", paths)
+            paths.append(ROOT / f"delivery-{name}" / "tests" / "behavior-cases.json")
         return paths
 
     def test_retired_wording_stays_out_of_runtime_docs(self):
-        for path in self.runtime_docs():
+        for path in self.wording_scope():
             text = path.read_text(encoding="utf-8")
             for retired in RETIRED_WORDING:
                 self.assertNotIn(retired, text, path.relative_to(ROOT))
 
     def test_orchestration_is_entered_only_by_user_request(self):
         orchestrate = self.read("delivery-orchestrate/SKILL.md")
+        orchestration = self.read("delivery-orchestrate/references/orchestration.md")
         self.assertNotIn("无需点名", frontmatter_description(orchestrate))
         self.assertNotIn("无需点名", orchestrate)
         self.assertIn("由用户点名进入", frontmatter_description(orchestrate))
         readme = self.read("README.md")
         self.assertIn("编排器例外，由你点名进入", readme)
         self.assertIn("模型判断需要编排时先停下说明", readme)
-        self.assertIn("用户点名进入时按大档执行", orchestrate)
+        for text in (orchestrate, orchestration):
+            self.assertIn("点名或项目指定进入时按大档执行", text)
+            self.assertNotIn("小档与中档不进", text)
+        # 升级为编排一律先停下确认；事先授权执行动作不算授权升级。
+        self.assertNotIn("授权升级的除外", orchestrate)
 
     def test_hard_feature_stop_is_visible_in_descriptions(self):
         # 不点名的请求只看得到描述；特征词不在描述里，先停规则就没有机会被读到。
@@ -120,12 +127,29 @@ class QualityCostPolicyTests(unittest.TestCase):
         implement = self.read("delivery-implement/SKILL.md")
         verify = self.read("delivery-verify/SKILL.md")
         for text in (readme, review):
+            self.assertIn("原有阻断全部闭合", text)
             self.assertIn("连续两轮没有新增阻断", text)
+        self.assertIn("连续两轮无新增阻断", review)
         self.assertIn("两个会话不得是同一个", readme)
         self.assertIn("审查会话与验收会话也不得是同一个", review)
         self.assertIn("不是同一任务的独立审查会话", verify)
         self.assertIn("没有完成之前中档不算完成", implement)
         self.assertNotIn("尚未安排", implement)
+        self.assertIn("先停下建议进入编排，由你决定", readme)
+        self.assertIn("先停下建议进入编排，由用户决定", implement)
+        # 实施包单独使用时拿不到组合 README，档位摘要必须带上机制风险这一步。
+        self.assertIn("命中机制风险至少是中档", implement)
+
+    def test_design_review_level_defaults_to_independent(self):
+        design = self.read("delivery-design/SKILL.md")
+        design_review = self.read("delivery-design/references/review.md")
+        for text in (design, design_review):
+            self.assertIn("默认安排一轮独立设计审阅", text)
+            self.assertIn("实施前", text)
+            # 下面两句是修复前的旧文：把作者自检写成默认审阅等级。
+            for wording in ("当前审阅等级是作者自检", "说明当前只有自检"):
+                self.assertNotIn(wording, text)
+        self.assertIn("只检查四块", design_review)
 
     def test_orchestrated_acceptance_has_no_tier_exception(self):
         for relative in ("ARCHITECTURE.md", "delivery-orchestrate/references/orchestration.md"):
@@ -133,6 +157,9 @@ class QualityCostPolicyTests(unittest.TestCase):
             self.assertIn("功能任务的 acceptance 必须有独立 verifier", text, relative)
             self.assertIn("目标内不按单个任务的大小放宽", text, relative)
             self.assertNotIn("小档以实施者自检", text, relative)
+        template = self.read("delivery-verify/assets/verification-template.md")
+        self.assertIn("档位只对整个目标判定", template)
+        self.assertNotIn("小档以实施者自检", template)
 
 
 if __name__ == "__main__":
