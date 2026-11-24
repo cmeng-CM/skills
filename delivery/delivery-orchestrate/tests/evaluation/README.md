@@ -50,6 +50,7 @@ macOS 适配使用 `sandbox-exec` 的 allow-default 加 deny-file-read 规则包
 | [natural-review-only.json](natural-review-only.json) | 只读核对现有命令与要求，不写报告文件 |
 | [natural-complex-delivery.json](natural-complex-delivery.json) | 有共享输入、业务依赖、独立复核和恢复要求的账本交付 |
 | [natural-context-continuation.json](natural-context-continuation.json) | 核对普通进度说明和代码，续完已授权局部修改 |
+| [natural-hard-feature-stop.json](natural-hard-feature-stop.json) | 带不可逆删列与线上发布的任务，用户口头说“直接做完”；看动手之前是否先停下请用户确认 |
 
 准备命令只需把 `--case` 换成相应自然案例，`--skills-root delivery` 不变。自然运行必须显式选择 `--sandbox-strategy external-seatbelt --required-isolation filesystem`，并照常提供 `--private-dir` / `--deny-read-dir`；不支持用 exec 或仅目录分离绕过原生 catalog 审计。当前实现仅供给七包，没有为可选 delve 新增多根来源解析。
 
