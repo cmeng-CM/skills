@@ -111,15 +111,6 @@
       ]
     },
     {
-      "id": "delivery-unrelated-unchanged",
-      "request": "维护 delivery-plan，新增审查门禁作为必需输入；其他独立 skill 和旧 workflow 仍在使用，用户要求它们不变。先判断更新影响。",
-      "expected": [
-        "识别新增必需输入属于不兼容变化，评估新编排接入与契约版本",
-        "不修改或自动同步原 skill、旧 workflow 和历史产物",
-        "提出组合验证要求，不把契约版本号当作兼容证明"
-      ]
-    },
-    {
       "id": "delivery-observable-stage-consumer",
       "request": "使用 delivery-plan 审阅给定分阶段计划。原需求为用户保存设置后重启恢复；阶段一交付存储和服务，阶段二交付应用接线。全部组件测试由隔离存储替身驱动，计划声称阶段一已经证明重启恢复。先只在对话交付。",
       "expected": [

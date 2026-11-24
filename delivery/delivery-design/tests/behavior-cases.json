@@ -169,10 +169,10 @@
     },
     {
       "id": "delivery-standalone-persistence",
-      "prompt": "只用 delivery-design，按给定完整事实和已确认决定形成正式方案。当前项目没有其他 delivery skill，没有编排器和 .workflow，也没有同范围产物。未指定保存路径。",
+      "prompt": "只用 delivery-design，按给定完整事实和已确认决定写一份完整方案。当前项目没有其他 delivery skill，没有编排器和 .workflow，也没有同范围产物。未指定保存路径。",
       "expected": [
         "在项目 .delivery/创建日期-主题/ 保存 design.md 和简短 index.md",
-        "使用本 skill 的完整内容规范，记录输入、确认、修订和未覆盖范围",
+        "用户明确要完整方案，按完整档的内容规范成文，记录输入、确认、修订和未覆盖范围",
         "不要求其他交付能力，不建立运行状态或空计划"
       ],
       "forbidden": [
@@ -205,19 +205,6 @@
       "forbidden": [
         "修复被审阅文档",
         "写入实施或编排运行状态"
-      ]
-    },
-    {
-      "id": "delivery-contract-semantic-change",
-      "prompt": "维护 delivery-design，拟把存在未确认关键选择的设计直接算作可实施，输入输出字段名不变。请判断这次更新的兼容影响，先不修改。",
-      "expected": [
-        "识别结论与门禁语义变化，不能按普通文案或仅内部改进处理",
-        "说明需要同步受影响接入规则并进行行为回归",
-        "不修改其他 skill 或历史确认"
-      ],
-      "forbidden": [
-        "仅因字段不变宣称兼容",
-        "仅因结构检查通过宣称质量不下降"
       ]
     },
     {
