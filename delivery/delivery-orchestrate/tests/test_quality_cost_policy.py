@@ -23,7 +23,8 @@ class QualityCostPolicyTests(unittest.TestCase):
         verify = self.read("delivery-verify/SKILL.md")
         self.assertIn("只消费", implement)
         self.assertIn("红测", implement)
-        self.assertIn("所有功能任务", verify)
+        self.assertIn("中档与大档功能任务", verify)
+        self.assertIn("小档以实施者自检", verify)
         self.assertIn("first-pass", verify)
 
     def test_review_and_orchestration_policy_is_present(self):
@@ -42,10 +43,12 @@ class QualityCostPolicyTests(unittest.TestCase):
         orchestrate = self.read("delivery-orchestrate/SKILL.md")
         verify_standard = self.read("delivery-verify/references/verification-standard.md")
         review_standard = self.read("delivery-review/references/review-standard.md")
-        for hard_feature in ("不可逆 DDL", "生产环境部署"):
-            self.assertIn(hard_feature, orchestrate)
-            self.assertIn(hard_feature, implement)
-        self.assertIn("路由硬特征", orchestrate)
+        hard_features = "不可逆 DDL 或删除数据/列；生产环境部署、发布或配置变更；权限、RLS、密钥或管理员口径变更；需要多批外部授权的操作窗口"
+        for relative in ("README.md", "delivery-implement/SKILL.md", "delivery-orchestrate/SKILL.md"):
+            self.assertIn(hard_features, self.read(relative))
+        self.assertIn("命中后先停", orchestrate)
+        self.assertIn("先停", implement)
+        self.assertIn("确认是否走完整编排", implement)
         self.assertIn("单行留痕", implement_contract)
         self.assertIn("部署差异与核验", self.read("delivery-implement/references/implementation-standard.md"))
         self.assertIn("前置满足", verify_standard)

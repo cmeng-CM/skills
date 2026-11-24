@@ -106,4 +106,4 @@
 
 ## 独立性与 first-pass
 
-所有功能任务（小/中/大）的 acceptance 必须有独立 verifier；未声明 acceptance 的机械/文档维护才可自检。逐项记录 attempt、first-pass、回退和 unknown；unknown 不写成 pass。独立验收在 final whole review 之前完成，final 读取验收证据；验收后修改代码，重跑受影响验收并重做 final。环境依赖项在 plan 中前置。
+中档与大档功能任务的 acceptance 必须有独立 verifier；小档以实施者自检作为完成依据，状态不写已验收；未声明 acceptance 的机械/文档维护才可自检。逐项记录 attempt、first-pass、回退和 unknown；unknown 不写成 pass。独立验收在 final whole review 之前完成，final 读取验收证据；验收后修改代码，重跑受影响验收并重做 final。环境依赖项在 plan 中前置。
