@@ -215,6 +215,14 @@ class QualityCostPolicyTests(unittest.TestCase):
         self.assertIn("发生过就必须有，没有发生写明未执行", readme)
         self.assertIn("按原样保留的旧格式路线决定行不计", self.read("delivery-implement/references/delivery-contract.md"))
         self.assertIn("按原样保留的旧格式路线决定行不计", orchestrate)
+        # 冻结句三处同一种说法；修了必审的关键半句；不走编排的硬特征任务验收由谁执行。
+        self.assertIn("作者声明已修复、复审结论还为空的行处置状态冻结在", template)
+        self.assertIn("作者声明已修复、复审结论还为空的行处置状态冻结在",
+                      self.read("delivery-review/tests/behavior-cases.json"))
+        self.assertIn("未经复审的修复只是作者的声明", readme)
+        self.assertIn("未经复审的修复只是作者的声明", self.read("delivery-review/SKILL.md"))
+        self.assertIn("验收同样由非实施会话执行：", verify)
+        self.assertIn("条件清单里有未闭环的阻断或未修的普通缺陷时，结论必须附条件清单", readme)
         self.assertIn("没有发生写明未执行", implement)
         self.assertIn("观察项只留在审查报告，不进条件清单", readme)
         self.assertIn("或审查的目标带有硬特征留痕行时", self.read("delivery-review/SKILL.md"))
