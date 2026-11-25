@@ -65,7 +65,7 @@ configure 绑定的来源必须指向不可变产物：批准的 plan/design 版
 
 发现问题按原因回退：普通实现缺陷回 implement，复杂诊断修复按接纳路线回 fix；拆分和依赖缺口回 plan；机制或契约改变回 design；证据不足回 verify。复审原问题与修复影响，必要时扩大。连续两轮同类失败没有实质新证据时停止原样重试，重新诊断并记录；不是自动放弃、豁免或降低标准。
 
-审查循环：review record 与 plan/design gate 可带 `round`、`blocker_ids`、`closed_from`（契约见 [runtime-api-v2](references/runtime-api-v2.md#审查循环字段可选)）。有 blocker 就由作者修、独立增量复审；同一审查累计第 3 轮仍有 blocker 或相邻两轮集合不变时，`next` 会给出 `review_escalation`，转成用户侧待办，不自行接受风险。通过由引擎判定，以最新一轮没有未闭合的阻断为准；升级的含义是停止并交用户，不是批准。整体审查（whole review）通过是收尾前置，不能以批次审查代替。
+审查循环：review record 与 plan/design gate 可带 `round`、`blocker_ids`、`closed_from`（契约见 [runtime-api-v2](references/runtime-api-v2.md#审查循环字段可选)）。有 blocker 就由作者修、独立增量复审；同一审查累计第 3 轮仍有 blocker 或相邻两轮集合不变时，`next` 会给出 `review_escalation`，转成用户侧待办，不自行接受风险。累计轮次以记录里声明的 `round` 为准，各轮都不声明时没有累计上限，只剩集合不变这一条。通过由引擎判定，以最新一轮没有未闭合的阻断为准；升级的含义是停止并交用户，不是批准。整体审查（whole review）通过是收尾前置，不能以批次审查代替。
 
 审查分层：首轮全量，复审只读版本差异、原问题闭合与受影响章节，高风险任务保留一次整体终审；机械变更可用检查表 + 一次针对性审查，但不取消 mapping/change（必要时 plan/design）gate。普通任务最多一次全量设计评审 + 一次全量计划评审，超出预算需在计划说明理由。同一实现范围保持单写者；审查进行中协调者不编辑被审文件；批量同型编辑一次完成，编辑后重新读取再改。
 

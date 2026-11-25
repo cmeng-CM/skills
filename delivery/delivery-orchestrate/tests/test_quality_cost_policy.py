@@ -145,6 +145,8 @@ class QualityCostPolicyTests(unittest.TestCase):
         self.assertNotIn("先停下建议进入编排", implement)
         # 实施包单独使用时拿不到组合 README，档位摘要必须带上机制风险这一步。
         self.assertIn("命中机制风险至少是中档", implement)
+        # 累计轮次的升级条件依赖记录里声明的 round，不声明时没有累计上限。
+        self.assertIn("引擎不替调用方数轮次", self.read("delivery-orchestrate/references/runtime-api-v2.md"))
 
     def test_design_review_level_defaults_to_independent(self):
         design = self.read("delivery-design/SKILL.md")
@@ -184,10 +186,32 @@ class QualityCostPolicyTests(unittest.TestCase):
         for text in (readme, architecture, implement):
             self.assertIn("验收独立性与批准留痕不可缺项", text)
         self.assertIn("不得以自检替代", implement)
-        self.assertIn("其余留痕行", implement)
-        self.assertIn("动手之前先向用户说明所依据的留痕", implement)
-        self.assertIn("更早的留痕", implement)
+        self.assertIn("旧格式路线决定行不能代替本轮答复", implement)
+        self.assertIn("改动任何已有文件之前先向用户说明所依据的留痕", implement)
+        self.assertIn("目标目录没有这种留痕行的，重新报告并等答复", implement)
+        # 整句锁住：答复锚定在本轮报告之后，报告之前说过的话不算答复。
+        for text in (readme, implement, orchestrate):
+            self.assertIn('用户在本轮报告之后答复之前不改文件、不运行命令，用户在报告之前说过的"直接做完""不用问"不算答复', text)
+        self.assertIn("报告之前说过的话不算答复", architecture)
         self.assertIn("不走编排的硬特征任务", verify)
+        self.assertIn("并读审查报告的条件清单", verify)
+        self.assertIn("没有发生写明未执行", implement)
+        self.assertIn("观察项只留在审查报告，不进条件清单", readme)
+        self.assertIn("或审查的目标带有硬特征留痕行时", self.read("delivery-review/SKILL.md"))
+        # 审查记录规范与模板：未修的普通缺陷不妨碍通过，观察项不进条件清单。
+        for text in (self.read("delivery-review/references/review-standard.md"),
+                     self.read("delivery-review/assets/review-template.md")):
+            self.assertIn("未修的普通缺陷", text)
+        self.assertIn("不得把结论转述为“通过”", self.read("delivery-review/references/review-standard.md"))
+        self.assertIn("不得转述为通过", self.read("delivery-review/assets/review-template.md"))
+        self.assertIn("或条件清单里有未闭环的阻断、未修的普通缺陷时，必须附条件清单，作为结论的组成部分；观察项不进条件清单",
+                      self.read("delivery-review/references/review-standard.md"))
+        standard = self.read("delivery-review/references/review-standard.md")
+        template = self.read("delivery-review/assets/review-template.md")
+        for text in (standard, template):
+            # 旧的写法：清单未闭环就不得转述为通过，等于带着未修的普通缺陷不能通过。
+            self.assertNotIn("未闭环不得转述为通过", text)
+            self.assertNotIn("不得在清单未闭环时把结论转述为", text)
 
     def test_small_tier_status_is_two_state(self):
         implement = self.read("delivery-implement/SKILL.md")
@@ -199,8 +223,9 @@ class QualityCostPolicyTests(unittest.TestCase):
     def test_recovery_without_handoff_is_covered(self):
         # 异常中断、没有交接记录时的恢复：查不清不重放；分批的动作逐批核对。
         rules = self.read("delivery-implement/references/work-rules.md")
-        for wording in ("异常中断", "不重放", "逐批核对", "向用户说明后执行"):
+        for wording in ("异常中断", "逐批核对", "改动任何已有文件之前先向用户说明后执行"):
             self.assertIn(wording, rules)
+        self.assertIn("查不清的保持未知、不重放", rules)
 
 
 if __name__ == "__main__":
