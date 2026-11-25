@@ -185,6 +185,7 @@ class QualityCostPolicyTests(unittest.TestCase):
             self.assertIn("验收独立性与批准留痕不可缺项", text)
         self.assertIn("不得以自检替代", implement)
         self.assertIn("其余留痕行", implement)
+        self.assertIn("动手之前先向用户说明所依据的留痕", implement)
         self.assertIn("更早的留痕", implement)
         self.assertIn("不走编排的硬特征任务", verify)
 
@@ -198,7 +199,7 @@ class QualityCostPolicyTests(unittest.TestCase):
     def test_recovery_without_handoff_is_covered(self):
         # 异常中断、没有交接记录时的恢复：查不清不重放；分批的动作逐批核对。
         rules = self.read("delivery-implement/references/work-rules.md")
-        for wording in ("异常中断", "不重放", "逐批核对"):
+        for wording in ("异常中断", "不重放", "逐批核对", "向用户说明后执行"):
             self.assertIn(wording, rules)
 
 
