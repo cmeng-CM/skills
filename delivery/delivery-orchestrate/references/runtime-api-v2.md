@@ -189,7 +189,7 @@ review record 与 plan_review/design_review gate 可带 `round`、`blocker_ids`�
 
 - `blocker_ids`：本轮未闭合的 blocker id 列表。出现任一控制字段时必填，可为空数组。
 - `closed_from`：本轮判定闭合的上轮 id，必须是上一轮 `blocker_ids` 的子集，否则拒绝。
-- `round`：同一版本内的审查轮次，从 1 开始；上一轮已声明 `round` 时，本轮必须恰好加一。
+- `round`：同一审查内的累计轮次，从 1 开始，须显式声明；上一轮已声明 `round` 时，本轮必须恰好加一。
 
 结果 passed 时 `blocker_ids` 必须为空。`check --preclose` 以最近一轮未闭合的 blocker 阻塞收尾。同一 review 第 3 轮仍有 blocker，或相邻两轮 blocker 集合完全相同，`next` 输出 `review_escalation` 诊断、写入 `remaining.user_side`，并把 `ready_to_implement` 置为 false，等用户决定。缺省这些字段的旧记录保持有效，不追溯；引擎只核对声明与集合关系，不判断 blocker 是否真被修复。
 

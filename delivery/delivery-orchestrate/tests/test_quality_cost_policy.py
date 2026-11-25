@@ -106,7 +106,8 @@ class QualityCostPolicyTests(unittest.TestCase):
         self.assertIn("编排器例外，由你点名进入", readme)
         self.assertIn("模型判断需要编排时先停下说明", readme)
         for text in (orchestrate, orchestration):
-            self.assertIn("点名或项目指定进入时按大档执行", text)
+            self.assertIn("点名进入时按大档执行", text)
+            self.assertNotIn("项目指定进入的任务除外", text)
             self.assertNotIn("小档与中档不进", text)
         # 升级为编排一律先停下确认；事先授权执行动作不算授权升级。
         self.assertNotIn("授权升级的除外", orchestrate)
@@ -119,24 +120,29 @@ class QualityCostPolicyTests(unittest.TestCase):
                 self.assertIn(feature, description, relative)
             self.assertIn("先停下请用户确认是否进入编排", description, relative)
         implement = self.read("delivery-implement/SKILL.md")
-        self.assertIn("用户答复之前不改文件、不运行命令", implement)
+        self.assertIn("答复之前不改文件、不运行命令", implement)
 
-    def test_mid_tier_needs_two_distinct_sessions_and_two_clean_rounds(self):
+    def test_mid_tier_needs_two_distinct_sessions_and_reviewed_fixes(self):
         readme = self.read("README.md")
         review = self.read("delivery-review/SKILL.md")
         implement = self.read("delivery-implement/SKILL.md")
         verify = self.read("delivery-verify/SKILL.md")
         for text in (readme, review):
-            self.assertIn("原有阻断全部闭合", text)
-            self.assertIn("连续两轮没有新增阻断", text)
-        self.assertIn("连续两轮无新增阻断", review)
+            self.assertIn("最新一轮没有未闭合的阻断", text)
+            self.assertIn("修了就必须复审", text)
+        # 旧的通过条件按短词根查，防止换一种写法回流；编排包里的「连续两轮」是修复循环的用法，不在范围内。
+        for relative in ("README.md", "ARCHITECTURE.md", "delivery-review/SKILL.md",
+                         "delivery-review/tests/behavior-cases.json",
+                         "delivery-orchestrate/references/runtime-api-v2.md"):
+            for retired in ("连续两轮", "原有阻断全部闭合", "同一版本第 3 轮", "同一版本内的审查轮次"):
+                self.assertNotIn(retired, self.read(relative), relative)
         self.assertIn("两个会话不得是同一个", readme)
         self.assertIn("审查会话与验收会话也不得是同一个", review)
         self.assertIn("不是同一任务的独立审查会话", verify)
         self.assertIn("没有完成之前中档不算完成", implement)
         self.assertNotIn("尚未安排", implement)
-        self.assertIn("先停下建议进入编排，由你决定", readme)
-        self.assertIn("先停下建议进入编排，由用户决定", implement)
+        self.assertNotIn("先停下建议进入编排", readme)
+        self.assertNotIn("先停下建议进入编排", implement)
         # 实施包单独使用时拿不到组合 README，档位摘要必须带上机制风险这一步。
         self.assertIn("命中机制风险至少是中档", implement)
 
@@ -160,6 +166,40 @@ class QualityCostPolicyTests(unittest.TestCase):
         template = self.read("delivery-verify/assets/verification-template.md")
         self.assertIn("档位只对整个目标判定", template)
         self.assertNotIn("小档以实施者自检", template)
+
+    def test_hard_feature_consent_follows_report(self):
+        # 用户的答复以模型本轮报告之后的为准；验收不能由自检替代；旧格式的留痕行不能沿用。
+        readme = self.read("README.md")
+        architecture = self.read("ARCHITECTURE.md")
+        implement = self.read("delivery-implement/SKILL.md")
+        orchestrate = self.read("delivery-orchestrate/SKILL.md")
+        verify = self.read("delivery-verify/SKILL.md")
+        for text in (readme, architecture, implement, orchestrate):
+            self.assertIn("本轮报告之后", text)
+            self.assertIn("不能由自检替代", text)
+        for text in (readme, architecture, implement, orchestrate,
+                     self.read("delivery-implement/references/delivery-contract.md")):
+            for retired in ("或明标自检", "用户知情后仍决定", "标注为自检"):
+                self.assertNotIn(retired, text)
+        for text in (readme, architecture, implement):
+            self.assertIn("验收独立性与批准留痕不可缺项", text)
+        self.assertIn("不得以自检替代", implement)
+        self.assertIn("其余留痕行", implement)
+        self.assertIn("更早的留痕", implement)
+        self.assertIn("不走编排的硬特征任务", verify)
+
+    def test_small_tier_status_is_two_state(self):
+        implement = self.read("delivery-implement/SKILL.md")
+        self.assertIn("状态只到已审查", implement)
+        for text in (implement, self.read("delivery-verify/tests/behavior-cases.json")):
+            for retired in ("状态只到已实现", "只写已实现"):
+                self.assertNotIn(retired, text)
+
+    def test_recovery_without_handoff_is_covered(self):
+        # 异常中断、没有交接记录时的恢复：查不清不重放；分批的动作逐批核对。
+        rules = self.read("delivery-implement/references/work-rules.md")
+        for wording in ("异常中断", "不重放", "逐批核对"):
+            self.assertIn(wording, rules)
 
 
 if __name__ == "__main__":
