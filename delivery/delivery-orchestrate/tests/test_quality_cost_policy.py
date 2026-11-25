@@ -187,7 +187,7 @@ class QualityCostPolicyTests(unittest.TestCase):
             self.assertIn("验收独立性与批准留痕不可缺项", text)
         self.assertIn("不得以自检替代", implement)
         self.assertIn("旧格式路线决定行不能代替本轮答复", implement)
-        self.assertIn("改动任何已有文件之前先向用户说明所依据的留痕", implement)
+        self.assertIn("改动任何已有文件或执行外部动作之前先向用户说明所依据的留痕", implement)
         self.assertIn("目标目录没有这种留痕行的，重新报告并等答复", implement)
         # 整句锁住：答复锚定在本轮报告之后，报告之前说过的话不算答复。
         for text in (readme, implement, orchestrate):
@@ -195,6 +195,26 @@ class QualityCostPolicyTests(unittest.TestCase):
         self.assertIn("报告之前说过的话不算答复", architecture)
         self.assertIn("不走编排的硬特征任务", verify)
         self.assertIn("并读审查报告的条件清单", verify)
+        self.assertIn("由非实施会话执行", verify)
+        standard = self.read("delivery-review/references/review-standard.md")
+        template = self.read("delivery-review/assets/review-template.md")
+        maintenance = self.read("delivery-orchestrate/references/maintenance.md")
+        api = self.read("delivery-orchestrate/references/runtime-api-v2.md")
+        # 整句锁住：未修的普通缺陷不妨碍通过；修复只是作者的声明时不得转述为通过。
+        self.assertIn("未修的普通缺陷留在清单里不妨碍通过，转述时要连同清单一起带出。", standard)
+        self.assertIn("或修复只是作者的声明、尚未复审时，引用方不得把结论转述为", standard)
+        self.assertIn("未修的普通缺陷不妨碍通过，转述时连同清单一起带出。", template)
+        self.assertIn("或修复只是作者的声明时，不得转述为通过", template)
+        self.assertIn("作者声明已修复、复审结论还为空的行，处置状态冻结在", standard)
+        self.assertIn("审查先于验收时记为待验收，不算未补齐", self.read("delivery-review/SKILL.md"))
+        self.assertIn("各轮都不声明时没有累计上限", orchestrate)
+        self.assertIn("`round` 须显式声明", readme)
+        self.assertIn("引擎不替调用方数轮次", api)
+        self.assertIn("configure 时采集的来源", maintenance)
+        self.assertIn("编排包自身漂移时，要用导出副本的命令行", maintenance)
+        self.assertIn("发生过就必须有，没有发生写明未执行", readme)
+        self.assertIn("按原样保留的旧格式路线决定行不计", self.read("delivery-implement/references/delivery-contract.md"))
+        self.assertIn("按原样保留的旧格式路线决定行不计", orchestrate)
         self.assertIn("没有发生写明未执行", implement)
         self.assertIn("观察项只留在审查报告，不进条件清单", readme)
         self.assertIn("或审查的目标带有硬特征留痕行时", self.read("delivery-review/SKILL.md"))
@@ -223,7 +243,7 @@ class QualityCostPolicyTests(unittest.TestCase):
     def test_recovery_without_handoff_is_covered(self):
         # 异常中断、没有交接记录时的恢复：查不清不重放；分批的动作逐批核对。
         rules = self.read("delivery-implement/references/work-rules.md")
-        for wording in ("异常中断", "逐批核对", "改动任何已有文件之前先向用户说明后执行"):
+        for wording in ("异常中断", "逐批核对", "改动任何已有文件或执行外部动作之前先向用户说明后执行"):
             self.assertIn(wording, rules)
         self.assertIn("查不清的保持未知、不重放", rules)
 

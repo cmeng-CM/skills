@@ -51,7 +51,7 @@
 | [delivery-plan](delivery-plan/SKILL.md) | 任务、依赖、细化、审查与验证安排，以及计划审阅 | 不维护实际执行状态 |
 | [delivery-implement](delivery-implement/SKILL.md) | 实际改动、自检、偏差及交接 | 不替代独立审查；不产生验收结论 |
 | [delivery-fix](delivery-fix/SKILL.md) | 复杂 bug 的证据化诊断、授权修复、多轮记录 | 可选能力，不替代审查与验收 |
-| [delivery-review](delivery-review/SKILL.md) | 实际实现的规格与质量审查、问题及复审 | 存在未闭环发现时结论必须附条件清单 |
+| [delivery-review](delivery-review/SKILL.md) | 实际实现的规格与质量审查、问题及复审 | 条件清单里有未闭环的阻断或未修的普通缺陷时，结论必须附条件清单 |
 | [delivery-verify](delivery-verify/SKILL.md) | 实际交付对象的逐项符合、不符合、未验证证据 | 前置未满足只能取「未验证」，不得取「符合」 |
 | [delivery-orchestrate](delivery-orchestrate/SKILL.md) | 选路线、组织独立执行、接纳证据、恢复与收尾 | 同一目标不能两个引擎同时控制 |
 

@@ -23,7 +23,7 @@ description: 组织需要管理多任务依赖、阶段衔接、审查验收和�
 
 ### 2. 建立工作目录和质量安排
 
-新目标默认 `.delivery/YYYY-MM-DD-主题/`；同目标沿用已有目录，跨日不改名。只建实际需要的文件。`index.md` 仅导航，专业能力写自己的 Markdown，`runtime/` 仅本引擎维护；index.md 的唯一例外是三类单行留痕（路线决定、批准记录、占用登记），每类一行，不属于进度跟踪。执行状态看 `status.md` 生成区与 journal；`status.md` 由命令生成，人工补充区不参与门禁，`index.md` 不复制状态表。
+新目标默认 `.delivery/YYYY-MM-DD-主题/`；同目标沿用已有目录，跨日不改名。只建实际需要的文件。`index.md` 仅导航，专业能力写自己的 Markdown，`runtime/` 仅本引擎维护；index.md 的唯一例外是三类单行留痕（路线决定、批准记录、占用登记），每类一行，按原样保留的旧格式路线决定行不计，不属于进度跟踪。执行状态看 `status.md` 生成区与 journal；`status.md` 由命令生成，人工补充区不参与门禁，`index.md` 不复制状态表。
 
 首次 configure 前运行只读 `preflight`，确认依赖/生成目录候选后显式写入 `monitor.exclude`；不在引擎内静默排除。在途工作补 exclude 用 `category=organization` 重新 configure，满足准入输入等价时用 `reuse_gates` 复用 design/plan/mapping gate，change_review 必须新做。任何产品、来源、范围、任务、验收、requirements、resources 或路线变化都不复用。
 
