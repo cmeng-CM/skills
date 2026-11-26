@@ -1,10 +1,8 @@
 # skills
 
-可独立安装的 agent skills 集合。每个包以 `SKILL.md` 为主体，按需附带参考文档、资源和脚本。维护约定见 [AGENTS.md](AGENTS.md)，编写模板见 [模板.md](模板.md)。Delivery 的专业能力与编排入口位于 [delivery/](delivery/README.md)，安装名称保持 `delivery-*`。
+可独立安装的 agent skills 集合。每个包以 `SKILL.md` 为主体，按需附带参考文档、资源和脚本。维护约定见 [AGENTS.md](AGENTS.md)，编写模板见 [模板.md](模板.md)。
 
-技术方案和实现规划分别统一使用 [`delivery-design`](delivery/delivery-design/SKILL.md) 与 [`delivery-plan`](delivery/delivery-plan/SKILL.md)，普通设计、规划请求即可使用，无需先启动完整编排。新目标分别保存为同一任务目录中的 `design.md`、`plan.md`；已有明确归属的目标继续沿用原目录。旧 `design-tech-doc`、`plan-implementation` 已退役，历史文档、快照和运行记录保留。
-
-`.delivery/`、`.workflow/` 是仅本地保留的任务材料和执行记录目录，不纳入 Git；已有历史提交不改写。
+`.workflow/` 是仅本地保留的任务材料和执行记录目录，不纳入 Git；已有历史提交不改写。
 
 ## 本地管理
 
@@ -40,7 +38,7 @@ i 安装(仓库组)  r 卸载  v 详情  l 列表  /关键词 筛选  q 退出
 ```bash
 skill status
 skill status --json
-skill install delve delivery-plan
+skill install delve
 skill remove delve
 skill install delve --target claude
 skill install delve --dry-run
@@ -64,7 +62,7 @@ skill --help
 | 链接 → 目标 | Vault 或其他来源的软链；卸载仅移除链接 |
 | 本体 / 引用 | 本体＝该端真实目录；引用＝软链到另一端的本体。两端本体标 ⚠ 各一份，详情附 SKILL.md 哈希比对；卸载本体移入回收站 |
 
-只发现根目录及 `delivery/` 的直接子包，历史快照和归档不进入安装目录。展示层全量列出两处安装目录中的 Vault 链接与外部条目；安装（i）仅作用于「仓库」组，卸载（r）对三组都生效——软链只移除链接，本体目录与实际文件移入回收站。同名冲突时拒绝安装并显示原因。对两处安装目录的安装、卸载与链接调整一律通过 `skill` 完成，不手写链接或直写目录。首版没有强制覆盖、远程下载、版本管理或自动搬家迁移。
+只发现根目录的直接子包，历史快照和归档不进入安装目录。展示层全量列出两处安装目录中的 Vault 链接与外部条目；安装（i）仅作用于「仓库」组，卸载（r）对三组都生效——软链只移除链接，本体目录与实际文件移入回收站。同名冲突时拒绝安装并显示原因。对两处安装目录的安装、卸载与链接调整一律通过 `skill` 完成，不手写链接或直写目录。首版没有强制覆盖、远程下载、版本管理或自动搬家迁移。
 
 批量操作先整批检查；有冲突则不开始。中途失败会停止后续写入，报告已完成、失败及未执行项；再次执行会跳过正确链接并补齐缺失。两处目录之间不提供整体回滚。
 
@@ -82,7 +80,7 @@ skill --help
 只使用 `skill` 入口，也支持合法的本仓库源码路径：
 
 ```bash
-./skill install delivery/delivery-plan
+./skill install ./delve
 ./skill remove delve
 ```
 
@@ -94,4 +92,4 @@ skill --help
 python3 -B -m unittest discover -s tests -p 'test_skill_manager.py' -v
 ```
 
-测试注入隔离源码、安装目录和锁路径，不修改本机真实安装；临时目录在测试结束后自动清理。覆盖发现范围、状态、保护、幂等、失败恢复、菜单、路径参数及真实 PTY 交互。测试源码保留用于后续回归。设计与交付记录见 [技术方案](docs/designs/local-skill-manager.md) 和 [实现计划](docs/plans/local-skill-manager.md)。
+测试注入隔离源码、安装目录和锁路径，不修改本机真实安装；临时目录在测试结束后自动清理。覆盖发现范围、状态、保护、幂等、失败恢复、菜单、路径参数及真实 PTY 交互。测试源码保留用于后续回归。
