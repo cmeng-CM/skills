@@ -19,8 +19,8 @@ from typing import TextIO
 import unicodedata
 
 
-SOURCE_GROUPS = ("", "delivery")
-RESERVED = {"Archive", "99-Archive", "docs", "tests", "scripts", "delivery"}
+SOURCE_GROUPS = ("",)
+RESERVED = {"Archive", "99-Archive", "docs", "tests", "scripts"}
 TARGET_LABELS = {"claude": "Claude", "agents": "Agents"}
 CONNECTED, ABSENT, STALE = "已连接", "未安装", "链接失效"
 DELETED, CONFLICT, ERROR = "源已删除", "同名冲突", "检查错误"

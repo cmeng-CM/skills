@@ -77,7 +77,7 @@ class ManagerTests(unittest.TestCase):
 
     def test_discovery_scope_excludes_snapshots_archives_aliases(self):
         self.package()
-        self.package("beta", "delivery")
+        self.package("beta", "nested")
         self.package("snapshot", "docs/evidence")
         self.package("old", "Archive")
         self.package("nested", "alpha/references")
@@ -85,7 +85,7 @@ class ManagerTests(unittest.TestCase):
         outside.mkdir()
         (outside / "SKILL.md").write_text("external")
         (self.repo / "alias").symlink_to(outside)
-        self.assertEqual(set(m.scan(self.ctx).rows), {"alpha", "beta"})
+        self.assertEqual(set(m.scan(self.ctx).rows), {"alpha"})
 
     def test_status_and_preview_never_create_targets_or_lock(self):
         self.package()
@@ -114,8 +114,8 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(slot.lstat().st_ino, inode)
         self.assertTrue((self.ctx.targets["agents"] / "alpha").is_symlink())
 
-    def test_relative_link_and_legacy_path(self):
-        source = self.package("alpha", "delivery")
+    def test_relative_link_and_path_arguments(self):
+        source = self.package()
         self.link("alpha", os.path.relpath(source, self.ctx.targets["claude"]))
         self.assertEqual(m.scan(self.ctx).rows["alpha"]["claude"].state, m.CONNECTED)
         self.assertEqual(self.call("install", str(source.relative_to(self.base))), 0)
@@ -166,18 +166,21 @@ class ManagerTests(unittest.TestCase):
 
     def test_duplicate_source_blocks_both_actions(self):
         self.package()
-        self.package("alpha", "delivery")
-        self.assertEqual(self.call("install", "alpha"), 1)
-        self.assertEqual(self.call("remove", "alpha"), 1)
+        # Production lists the root only; a second group exists here to exercise the multi-group paths.
+        with patch.object(m, "SOURCE_GROUPS", ("", "second")):
+            self.package("alpha", "second")
+            self.assertEqual(self.call("install", "alpha"), 1)
+            self.assertEqual(self.call("remove", "alpha"), 1)
 
     def test_source_move_repairs_owned_link(self):
         source = self.package()
         slot = self.link("alpha", source)
-        destination = self.repo / "delivery/alpha"
+        destination = self.repo / "second/alpha"
         destination.parent.mkdir()
         source.rename(destination)
-        self.assertEqual(m.scan(self.ctx).rows["alpha"]["claude"].state, m.STALE)
-        self.assertEqual(self.call("install", "alpha"), 0)
+        with patch.object(m, "SOURCE_GROUPS", ("", "second")):
+            self.assertEqual(m.scan(self.ctx).rows["alpha"]["claude"].state, m.STALE)
+            self.assertEqual(self.call("install", "alpha"), 0)
         self.assertEqual(slot.resolve(), destination)
 
     def test_deleted_source_is_cleanup_only(self):
@@ -280,13 +283,14 @@ class ManagerTests(unittest.TestCase):
     def test_repair_creation_failure_retry(self):
         source = self.package()
         slot = self.link("alpha", source)
-        destination = self.repo / "delivery/alpha"
+        destination = self.repo / "second/alpha"
         destination.parent.mkdir()
         source.rename(destination)
-        with patch.object(Path, "symlink_to", side_effect=PermissionError("injected")):
-            self.assertEqual(self.call("install", "alpha"), 1)
-        self.assertFalse(os.path.lexists(slot))
-        self.assertEqual(self.call("install", "alpha"), 0)
+        with patch.object(m, "SOURCE_GROUPS", ("", "second")):
+            with patch.object(Path, "symlink_to", side_effect=PermissionError("injected")):
+                self.assertEqual(self.call("install", "alpha"), 1)
+            self.assertFalse(os.path.lexists(slot))
+            self.assertEqual(self.call("install", "alpha"), 0)
         self.assertEqual(slot.resolve(), destination)
 
     def test_interrupt_stops_remaining_items_and_can_retry(self):
