@@ -8,7 +8,7 @@
 
 | 位置 | 用途 |
 | --- | --- |
-| skill 清单：`adversarial-review`、`codebase-learning`、`delve`、`research`、`research-topic-selection`、`session-handoff` | 各包入口是目录下的 `SKILL.md`；能力与用法只写在那里，本文件不描述 |
+| skill 清单：`adversarial-review`、`codebase-learning`、`delve`、`research`、`research-topic-selection`、`steer` | 各包入口是目录下的 `SKILL.md`；能力与用法只写在那里，本文件不描述 |
 | `references/`、`assets/`、`scripts/`、`tests/` | 各 skill 按需设置的参考资料、模板资源、工具和测试，不要求每包都有 |
 | [模板.md](模板.md) | skill 编写模板；模板调整与实际 skill 改动分别确定范围 |
 | [skill](skill)、[README.md](README.md) | 本地管理命令，负责安装、卸载与状态 |
