@@ -62,7 +62,7 @@
 python3 -B -m unittest discover -s <skill目录>/tests -p 'test_*.py' -v
 ```
 
-目前只有 `tests/`（本地管理器）有 Python 单元测试；仅有行为案例 JSON 或 `test-prompts.json` 的目录不算已运行单元测试。
+目前 `tests/`（本地管理器）和 `steer/tests/`（动作把关钩子 `scripts/guard.py`）有 Python 单元测试；仅有行为案例 JSON 或 `test-prompts.json` 的目录不算已运行单元测试。
 
 文档检查器和包结构检查器只证明各自声明的机械条件；通过不等于语义正确、模型执行有效或用户验收完成。汇报时说明实际运行了什么、覆盖什么，以及仍未验证什么。
 
