@@ -42,15 +42,15 @@ description: 用户要求推荐值得研究的问题，或判断某个主题是�
 - vault_root: /Users/cm/workspace/obsidian/obsidian-repository
 - 目录规则：99-System/knowledge-base-guide.md
 - 个人画像：29-CM/00-personal-growth/00-个人画像.md
-- 有效记忆入口：60-Agent-Memory/compiled/effective-memory/index.md
-- 项目注册表：60-Agent-Memory/registry/project-registry.yaml
-- 知识地图：60-Agent-Memory/compiled/knowledge-map.md
+- 灵台引导：~/lingtai/compiled/bootstrap.md（会话启动时已注入；没有注入时读它）
+- 项目登记：~/lingtai/indexes/projects.yaml；项目视图：~/lingtai/compiled/projects/<项目 id>.md
+- 知识入口：99-System/知识检索手册.md
 - 剪藏入口：11-Clippings/
 - 近期工作记录：30-workLogs/weekly/
 - 反馈文件：29-CM/00-personal-growth/研究选题反馈.md
-- 写入接口：61-skills/obsidian-write/SKILL.md
+- 写入接口：94-skills/obsidian-write/SKILL.md
 
-以上相对路径均相对于 vault_root。
+以 `~/` 开头的在 Vault 之外（灵台 kit）；其余相对路径均相对于 vault_root。
 
 按需获取：
 
@@ -64,9 +64,9 @@ description: 用户要求推荐值得研究的问题，或判断某个主题是�
 没有主题时，主动从这些依据中发现可能的关注方向。
 不扫描整个知识库或所有项目正文。
 
-需要项目事实时，读取对应项目的 project-view.md 及相关入口。
-需要已有知识时，从知识地图定位相关笔记。
-默认排除 Archive/ 与 99-Archive/，不直接遍历长期记忆 raw。
+需要项目事实时，读取对应项目的项目视图，以及 `20-Projects/` 下该项目目录的契约与入口。
+需要已有知识时，按知识检索手册定位相关笔记。
+默认排除 Archive/ 与 99-Archive/；灵台只读引导和 `compiled/` 下的视图，不直接遍历 kit 里的源文件。
 
 使用信息时：
 
