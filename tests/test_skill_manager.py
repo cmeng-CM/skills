@@ -352,21 +352,20 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual((self.ctx.targets["agents"] / "alpha").read_text(), "external arrived")
         self.assertFalse((self.ctx.targets["claude"] / "beta").exists())
 
-    def test_menu_filter_details_batch_dedup_and_confirm_once(self):
+    def test_menu_filter_batch_dedup_and_confirm_once(self):
         self.package()
         self.package("beta")
-        self.ctx.stdin = TTYInput("/alpha\nv 1\ni 1 1\ny\n/\ni 1 2\ny\nr 1 2\ny\nq\n")
+        self.ctx.stdin = TTYInput("/alpha\ni 1 1\ny\n/\ni 1 2\ny\nr 1 2\ny\nq\n")
         self.ctx.stdout = TTYOutput()
         self.assertEqual(m.main([], self.ctx), 0)
         output = self.ctx.stdout.getvalue()
         self.assertEqual(output.count("执行以上变更？"), 3)
-        self.assertIn("源码：", output)
         self.assertFalse((self.ctx.targets["claude"] / "alpha").is_symlink())
         self.assertFalse((self.ctx.targets["agents"] / "beta").is_symlink())
 
     def test_menu_cancel_eof_bad_selection_empty_state_zero_writes(self):
         self.package()
-        for commands in ("i 0\ni 99\ni no\nv 1 2\nq\n", "i 1\nn\nq\n", "i 1\n"):
+        for commands in ("i 0\ni 99\ni no\nx 1\nq\n", "i 1\nn\nq\n", "i 1\n"):
             self.ctx.stdin = TTYInput(commands)
             self.ctx.stdout = TTYOutput()
             before = self.files()
@@ -399,7 +398,7 @@ class ManagerTests(unittest.TestCase):
         self.assertTrue((source / "SKILL.md").exists())
         self.assertEqual(self.call("install", "/external/alpha with spaces"), 2)
 
-    def test_vault_links_grouped_readonly_with_target_labels(self):
+    def test_unmanaged_vault_links_grouped_with_target_labels(self):
         self.package()
         both = self.vault_package("61-skills/folo")
         single = self.vault_package("61-skills/dupe")
@@ -415,7 +414,7 @@ class ManagerTests(unittest.TestCase):
         self.assertIn("两端链接 → 61-skills/folo", output)
         self.assertIn("仅 Claude 链接 → 61-skills/dupe", output)
         self.assertEqual(self.call("install", "folo"), 1)
-        self.assertIn("不在「仓库」组，不能安装", self.ctx.stderr.getvalue())
+        self.assertIn("Vault 的 94-skills/ 下没有这个包", self.ctx.stderr.getvalue())
         self.assertFalse((self.ctx.targets["agents"] / "dupe").exists())
 
     def test_external_independent_share_warning_and_json(self):
@@ -469,7 +468,7 @@ class ManagerTests(unittest.TestCase):
         self.ctx.stdout = TTYOutput()
         self.assertEqual(m.main([], self.ctx), 0)
         output = self.ctx.stdout.getvalue() + self.ctx.stderr.getvalue()
-        self.assertIn("2 号（pine） 不在「仓库」组，不能安装", output)
+        self.assertIn("pine：Vault 的 94-skills/ 下没有这个包", output)
         self.assertFalse((self.ctx.targets["claude"] / "alpha").exists())
 
     def test_remove_reaches_vault_links_and_external_directories(self):
@@ -490,6 +489,121 @@ class ManagerTests(unittest.TestCase):
         self.assertTrue(trashed[0].name.startswith("twin-"))
         self.assertEqual((trashed[0] / "SKILL.md").read_text(), "body")
 
+    def test_vault_packages_are_discovered_and_installable(self):
+        self.package()
+        pine = self.vault_package("94-skills/pine")
+        (self.ctx.vault_root / "94-skills/_data").mkdir()
+        self.vault_package("94-skills/nested/deep")
+        self.assertEqual(self.call("status"), 0)
+        output = self.ctx.stdout.getvalue()
+        self.assertIn("自建 · Obsidian Vault 1 项", output)
+        self.assertIn("pine", output)
+        self.assertNotIn("_data", output)
+        self.assertNotIn("deep", output)
+        self.assertEqual(self.call("install", "pine"), 0)
+        for base in self.ctx.targets.values():
+            self.assertEqual((base / "pine").resolve(), pine)
+        self.assertEqual(self.call("install", "pine"), 0)
+        self.assertEqual(self.call("status"), 0)
+        self.assertIn("两端链接 → 94-skills/pine", self.ctx.stdout.getvalue())
+        self.assertEqual(self.call("status", "--json"), 0)
+        payload = json.loads(self.ctx.stdout.getvalue())
+        entry = {item["name"]: item for item in payload["skills"]}["pine"]
+        self.assertEqual(entry["origin"], "vault")
+        self.assertEqual(entry["claude"]["state"], "connected")
+        self.assertEqual(entry["claude"]["target"], str(pine))
+        self.assertEqual(self.call("remove", str(pine)), 0)
+        self.assertEqual(self.call("install", str(pine)), 0)
+        self.assertEqual(self.call("remove", "pine"), 0)
+        for base in self.ctx.targets.values():
+            self.assertFalse((base / "pine").is_symlink())
+        self.assertTrue((pine / "SKILL.md").is_file())
+        self.assertEqual(self.call("status"), 0)
+        output = self.ctx.stdout.getvalue()
+        self.assertIn("自建 · Obsidian Vault 1 项", output)
+        self.assertIn("pine", output)
+        self.assertIn("未安装", output)
+
+    def test_missing_vault_directory_does_not_block_repo_skills(self):
+        source = self.package()
+        self.assertEqual(self.call("status"), 0)
+        self.assertNotIn("自建 · Obsidian Vault", self.ctx.stdout.getvalue())
+        self.assertEqual(self.call("install", "alpha"), 0)
+        self.assertEqual(self.call("install", "pine"), 2)
+        for base in self.ctx.targets.values():
+            self.assertEqual((base / "alpha").resolve(), source)
+        self.assertFalse(self.ctx.vault_root.exists())
+
+    def test_same_name_in_repo_and_vault_blocks_both_actions(self):
+        self.package()
+        self.vault_package("94-skills/alpha")
+        self.assertEqual(self.call("status"), 0)
+        self.assertIn("[源码重名]", self.ctx.stdout.getvalue())
+        self.assertEqual(self.call("install", "alpha"), 1)
+        self.assertEqual(self.call("remove", "alpha"), 1)
+        self.assertFalse(self.ctx.targets["claude"].exists())
+
+    def test_unmanaged_vault_link_is_not_repaired_to_managed_source(self):
+        self.vault_package("94-skills/pine")
+        elsewhere = self.vault_package("61-skills/pine")
+        slot = self.link("pine", elsewhere, "claude")
+        self.assertEqual(m.scan(self.ctx).groups["pine"], m.GROUP_VAULT)
+        self.assertEqual(self.call("install", "pine"), 1)
+        self.assertEqual(self.call("install", "pine", "--target", "claude"), 1)
+        # An unowned link beside a managed source of the same name is never rewritten or removed.
+        self.assertEqual(self.call("remove", "pine"), 1)
+        self.assertEqual(slot.resolve(), elsewhere)
+
+    def test_remove_reaches_all_three_groups(self):
+        source = self.package("alpha")
+        pine = self.vault_package("94-skills/pine")
+        for client in self.ctx.targets:
+            self.link("alpha", source, client)
+            self.link("pine", pine, client)
+        twin = self.ctx.targets["agents"] / "twin"
+        twin.mkdir(parents=True)
+        (twin / "SKILL.md").write_text("body")
+        self.link("twin", twin, "claude")
+        dangling = self.ctx.targets["agents"] / "outside-link"
+        dangling.symlink_to(self.base / "nowhere")
+        self.assertEqual(self.call("remove", "alpha", "pine", "twin", "outside-link"), 0)
+        for base in self.ctx.targets.values():
+            for name in ("alpha", "pine", "twin", "outside-link"):
+                self.assertFalse((base / name).exists() or (base / name).is_symlink())
+        self.assertEqual((source / "SKILL.md").read_text(), "original")
+        self.assertTrue((pine / "SKILL.md").is_file())
+        trashed = [item.name for item in self.ctx.trash_root.iterdir()]
+        self.assertEqual(len(trashed), 1)
+        self.assertTrue(trashed[0].startswith("twin-"))
+
+    def test_menu_installs_vault_group_but_still_rejects_external(self):
+        self.package("alpha")
+        self.vault_package("94-skills/pine")
+        twin = self.ctx.targets["agents"] / "twin"
+        twin.mkdir(parents=True)
+        (twin / "SKILL.md").write_text("body")
+        self.ctx.stdin = TTYInput("i 3\ni 2\ny\nq\n")
+        self.ctx.stdout = TTYOutput()
+        self.assertEqual(m.main([], self.ctx), 0)
+        output = self.ctx.stdout.getvalue() + self.ctx.stderr.getvalue()
+        self.assertIn("3 号（twin） 属于「外部 · 独立安装」，不能安装", output)
+        self.assertIn("i 安装(仓库、Vault 组)  r 卸载  l 列表", output)
+        self.assertNotIn("v 详情", output)
+        for base in self.ctx.targets.values():
+            self.assertTrue((base / "pine").is_symlink())
+        self.assertTrue(twin.is_dir())
+
+    def test_menu_rejects_removed_detail_command_without_writes(self):
+        self.package()
+        self.ctx.stdin = TTYInput("v 1\nq\n")
+        self.ctx.stdout = TTYOutput()
+        before = self.files()
+        self.assertEqual(m.main([], self.ctx), 0)
+        output = self.ctx.stdout.getvalue() + self.ctx.stderr.getvalue()
+        self.assertIn("请输入 i/r 和一个或多个编号", output)
+        self.assertNotIn("Skill：alpha", output)
+        self.assertEqual(self.files(), before)
+
     def test_menu_keeps_list_after_operation_and_l_refreshes(self):
         self.package("alpha")
         self.package("beta")
@@ -505,28 +619,6 @@ class ManagerTests(unittest.TestCase):
         self.assertLess(result, second)
         self.assertIn("列表已变化；l 刷新", output)
         self.assertIn("beta", output)
-
-    def test_detail_shows_description_boundary_and_hash_compare(self):
-        for client in self.ctx.targets:
-            slot = self.ctx.targets[client] / "twin"
-            slot.parent.mkdir(parents=True, exist_ok=True)
-            slot.mkdir()
-            (slot / "SKILL.md").write_text("---\nname: twin\ndescription: 外部副本\n---\n")
-        (self.ctx.targets["agents"] / "twin" / "SKILL.md").write_text(
-            "---\nname: twin\ndescription: 外部副本（旧）\n---\n")
-        vault = self.vault_package("61-skills/pine")
-        self.link("pine", vault, "claude")
-        self.link("pine", vault, "agents")
-        self.ctx.stdin = TTYInput("v 1\nv 2\nq\n")
-        self.ctx.stdout = TTYOutput()
-        self.assertEqual(m.main([], self.ctx), 0)
-        output = self.ctx.stdout.getvalue()
-        self.assertIn("⚠ 两端各一份副本，更新互不同步", output)
-        self.assertIn("两端不一致（内容哈希不同）", output)
-        self.assertIn("说明：外部副本", output)
-        self.assertIn("卸载移除链接；本体目录/文件移入回收站", output)
-        self.assertIn("卸载仅移除链接，不影响 Vault 源目录", output)
-        self.assertIn("说明：测试用 Vault skill", output)
 
     def test_real_pty_menu_on_isolated_context(self):
         self.package()
@@ -557,12 +649,11 @@ class ManagerTests(unittest.TestCase):
                         break
                     data += chunk
                     if not sent and "输入操作".encode() in data:
-                        os.write(master, b"/alpha\nv 1\ni 1\nn\nq\n")
+                        os.write(master, b"/alpha\ni 1\nn\nq\n")
                         sent = True
                 if child.poll() is not None and not ready:
                     break
             self.assertEqual(child.wait(timeout=2), 0, data.decode(errors="replace"))
-            self.assertIn("源码：", data.decode())
             self.assertIn("已取消", data.decode())
             self.assertFalse(self.ctx.targets["claude"].exists())
         finally:
